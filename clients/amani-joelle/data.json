@@ -1,0 +1,65 @@
+{
+  "initiales": "A&J",
+  "n1": "Amani",
+  "n2": "Joëlle",
+  "accroche": "Vous êtes invités",
+  "intro": "Nous avons la joie de vous convier à notre mariage",
+  "date": "Dimanche 27 juin 2027",
+  "heure": "à 14 h 00",
+  "lieu": "Nom de la salle",
+  "adresse": "Avenue, commune, ville",
+  "message": "Votre présence sera le plus beau des cadeaux. Venez partager avec nous le plus beau jour de notre vie.",
+  "programme": [
+    [
+      "14:00",
+      "Accueil des invités"
+    ],
+    [
+      "15:00",
+      "Cérémonie"
+    ],
+    [
+      "17:00",
+      "Réception"
+    ],
+    [
+      "19:00",
+      "Dîner et soirée dansante"
+    ]
+  ],
+  "histoire": [
+    [
+      "2019",
+      "Notre rencontre",
+      "Un sourire, une conversation sans fin : c'est là que tout a commencé."
+    ],
+    [
+      "2022",
+      "Les fiançailles",
+      "Une question, un oui, et le début de notre plus belle aventure."
+    ],
+    [
+      "2027",
+      "Le grand jour",
+      "Nous voulons vous avoir à nos côtés pour dire oui devant tous ceux que nous aimons."
+    ]
+  ],
+  "dresscode": "Blanc, noir et chocolat",
+  "couleurs": [
+    "#ffffff",
+    "#111111",
+    "#5a3a2a"
+  ],
+  "cadeau": "Votre présence est notre plus beau cadeau. Si vous souhaitez nous gâter, une enveloppe sera la bienvenue.",
+  "papier": "",
+  "sceau": "",
+  "fonds": [
+    "images/mariage1.jpg"
+  ],
+  "galerie": [
+    "images/mariage1.jpg",
+    "images/mariage2.jpg",
+    "images/mariage3.jpg",
+    "images/mariage4.jpg"
+  ]
+}

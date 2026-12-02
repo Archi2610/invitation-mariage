@@ -1,0 +1,64 @@
+{
+  "initiales": "D&E",
+  "n1": "David",
+  "n2": "Esther",
+  "accroche": "Vous êtes invités",
+  "intro": "Nous avons la joie de vous convier à notre mariage",
+  "date": "Samedi 6 novembre 2027",
+  "heure": "à 11 h 00",
+  "lieu": "Jardin des Roses",
+  "adresse": "Avenue des Roses, ville",
+  "message": "Votre présence sera le plus beau des cadeaux. Venez partager avec nous le plus beau jour de notre vie.",
+  "programme": [
+    [
+      "14:00",
+      "Accueil des invités"
+    ],
+    [
+      "15:00",
+      "Cérémonie"
+    ],
+    [
+      "17:00",
+      "Réception"
+    ],
+    [
+      "19:00",
+      "Dîner et soirée dansante"
+    ]
+  ],
+  "histoire": [
+    [
+      "2017",
+      "Notre rencontre",
+      "Un regard, un sourire, une longue conversation."
+    ],
+    [
+      "2024",
+      "Les fiançailles",
+      "Un oui qui a changé nos vies."
+    ],
+    [
+      "2027",
+      "Le grand jour",
+      "Venez célébrer avec nous."
+    ]
+  ],
+  "dresscode": "Vert sauge et blanc",
+  "couleurs": [
+    "#9caf88",
+    "#ffffff",
+    "#e9dcc3"
+  ],
+  "cadeau": "Votre présence est notre plus beau cadeau. Si vous souhaitez nous gâter, une enveloppe sera la bienvenue.",
+  "papier": "",
+  "sceau": "",
+  "fonds": [
+    "images/mariage1.jpg"
+  ],
+  "galerie": [
+    "images/mariage1.jpg",
+    "images/mariage2.jpg",
+    "images/mariage3.jpg"
+  ]
+}

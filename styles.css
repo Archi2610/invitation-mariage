@@ -1,0 +1,849 @@
+/* =========================================================
+   Invitation de mariage — styles
+   Animations modernes : Ken Burns, 3D envelope, glassmorphism,
+   reveal au scroll, particules, respect prefers-reduced-motion
+   ========================================================= */
+
+:root {
+  --or: #e8cf9b;
+  --perle: #f8f2ea;
+  --rose: #efc3c0;
+  --encre: #101410;
+  --papier: #a3b595;
+  --script: "Great Vibes", "Brush Script MT", cursive;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Montserrat", system-ui, sans-serif;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .15 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='-60 -60 120 120' fill='none' stroke='%23123' stroke-opacity='.16'%3E%3Cellipse rx='9' ry='19' cy='-17'/%3E%3Cellipse rx='9' ry='19' cy='-17' transform='rotate(72)'/%3E%3Cellipse rx='9' ry='19' cy='-17' transform='rotate(144)'/%3E%3Cellipse rx='9' ry='19' cy='-17' transform='rotate(216)'/%3E%3Cellipse rx='9' ry='19' cy='-17' transform='rotate(288)'/%3E%3Ccircle r='4'/%3E%3C/svg%3E");
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-envelope: cubic-bezier(0.65, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--encre);
+  color: var(--perle);
+  font-family: var(--serif);
+  overflow: hidden;
+}
+
+/* ---------- Fonds : Ken Burns + crossfade ---------- */
+#bg,
+#fleurs {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+#bg {
+  bottom: -60px;
+}
+
+#bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 16, 0.5),
+    rgba(16, 20, 16, 0.15) 45%,
+    rgba(16, 20, 16, 0.65)
+  );
+  pointer-events: none;
+}
+
+.slide {
+  position: absolute;
+  inset: -6%;
+  opacity: 0;
+  filter: saturate(1.08);
+  transition: opacity 3.4s ease;
+  will-change: transform, opacity;
+  animation: ken-burns-in 24s ease-in-out infinite alternate;
+}
+
+.slide:nth-child(even) {
+  animation-name: ken-burns-out;
+}
+
+.slide.on {
+  opacity: 1;
+}
+
+@keyframes ken-burns-in {
+  from {
+    transform: scale(1) translate(0, 0);
+  }
+  to {
+    transform: scale(1.08) translate(-1%, 0.6%);
+  }
+}
+
+@keyframes ken-burns-out {
+  from {
+    transform: scale(1.08) translate(0.8%, -0.6%);
+  }
+  to {
+    transform: scale(1) translate(0, 0);
+  }
+}
+
+/* ---------- Pétales qui tombent ---------- */
+.petale {
+  position: absolute;
+  top: -8vh;
+  width: 12px;
+  height: 16px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, var(--rose), rgba(255, 255, 255, 0.4));
+  opacity: 0.75;
+  animation: chute linear infinite;
+  will-change: transform;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.15));
+}
+
+@keyframes chute {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0.8;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(34px, 55vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-22px, 115vh, 0) rotate(360deg);
+    opacity: 0.3;
+  }
+}
+
+/* ---------- Fleurs flottantes ---------- */
+.fleur {
+  position: absolute;
+  opacity: 0.5;
+  animation: flotte ease-in-out infinite alternate;
+  will-change: transform;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+}
+
+.fleur svg {
+  display: block;
+  width: 100%;
+}
+
+@keyframes flotte {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(14px, -24px, 0) rotate(28deg);
+  }
+}
+
+/* ---------- Enveloppe plein écran (3D) ---------- */
+#scene {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: rgba(11, 16, 12, 0.86);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 1.8s ease, visibility 1.8s;
+}
+
+.lu #scene {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.lu #env {
+  transform: scale(1.07);
+}
+
+#env {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: block;
+  perspective: 1200px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 2.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.int {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 60% at 50% 30%, #1d2c22, #080c09);
+}
+
+.int::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65), transparent 55%);
+  opacity: 0;
+  transition: opacity 1.6s 0.4s;
+}
+
+.ouvert .int::after {
+  opacity: 1;
+}
+
+.papier {
+  background-image: var(--tex, none), var(--grain), var(--motif),
+    radial-gradient(120% 80% at 50% 20%, #b9c9ab, var(--papier) 55%, #7f9372);
+  background-size: cover, 240px, 120px, 100% 100%;
+}
+
+.devant {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%);
+}
+
+.rw {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 46%;
+  z-index: 3;
+  transform-origin: top;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4));
+  transition: transform 2.2s 0.2s var(--ease-envelope);
+  transform-style: preserve-3d;
+}
+
+.rabat {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  filter: brightness(1.07);
+  transition: filter 1.4s 0.2s;
+  backface-visibility: hidden;
+}
+
+.ouvert .rabat {
+  filter: brightness(0.55);
+}
+
+.ouvert .rw {
+  transform: rotateX(180deg);
+}
+
+.accroche {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 62%;
+  text-align: center;
+  color: #26352a;
+  font: 400 clamp(46px, 15vw, 66px) / 1.1 var(--script);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.accroche small {
+  display: block;
+  margin-top: 8px;
+  font: italic 400 22px var(--serif);
+}
+
+.indice {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: max(34px, env(safe-area-inset-bottom));
+  text-align: center;
+  font: italic 400 20px var(--serif);
+  color: #26352a;
+  animation: pouls 2.6s ease-in-out infinite;
+}
+
+@keyframes pouls {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+}
+
+.ouvert .indice {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.3s;
+}
+
+/* ---------- Sceau de cire ---------- */
+.sceau {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 100%;
+  width: 94px;
+  height: 94px;
+  margin: -47px 0 0 -47px;
+  animation: souffle 3.2s ease-in-out infinite;
+  transition: transform 0.4s var(--ease-out-back);
+}
+
+@keyframes souffle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.ouvert .sceau {
+  animation: presse 0.6s ease-out;
+}
+
+@keyframes presse {
+  40% {
+    transform: scale(0.93);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.sceau i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 30px var(--serif);
+  font-style: normal;
+  color: rgba(255, 222, 205, 0.9);
+  text-shadow:
+    0 -1px 1px rgba(0, 0, 0, 0.5),
+    0 1px 1px rgba(255, 150, 130, 0.6);
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 32% 28%, #f0705f 0, #c2352f 35%, #7d1a22 78%);
+  box-shadow:
+    inset 0 0 0 7px rgba(255, 255, 255, 0.07),
+    inset 0 -6px 10px rgba(60, 0, 10, 0.5),
+    inset 0 4px 8px rgba(255, 170, 150, 0.45),
+    0 8px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Feuille de verre (contenu) ---------- */
+#feuille {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  padding: max(28px, env(safe-area-inset-top)) 16px 130px;
+  opacity: 0;
+  transform: translateY(4vh) scale(1.04);
+  pointer-events: none;
+  transition:
+    opacity 1.6s 0.5s,
+    transform 2s 0.5s var(--ease-out-expo);
+}
+
+.lu #feuille {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.verre {
+  scroll-margin-top: 24px;
+  max-width: 440px;
+  margin: 0 auto 16px;
+  padding: 30px 22px;
+  text-align: center;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 1.3s,
+    transform 1.6s var(--ease-out-expo);
+}
+
+.verre.vu {
+  opacity: 1;
+  transform: none;
+}
+
+.verre > *,
+.prog li {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  transition:
+    opacity 1.3s,
+    transform 1.6s var(--ease-out-expo),
+    filter 1.3s;
+  transition-delay: calc(var(--i, 0) * 0.17s + 0.3s);
+}
+
+.verre.vu > *,
+.verre.vu .prog li {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.noms {
+  clip-path: inset(-25% 100% -25% -10%);
+}
+
+.verre.vu .noms {
+  clip-path: inset(-25% -10% -25% -10%);
+  transition:
+    clip-path 2.6s cubic-bezier(0.6, 0, 0.2, 1) 0.5s,
+    opacity 1.3s 0.5s,
+    transform 1.6s 0.5s var(--ease-out-expo),
+    filter 1.3s 0.5s;
+}
+
+.mini {
+  font: italic 400 20px var(--serif);
+  color: var(--or);
+  margin-bottom: 10px;
+}
+
+.noms {
+  font: 400 clamp(50px, 16vw, 72px) / 1.05 var(--script);
+}
+
+.noms span {
+  color: var(--or);
+}
+
+.date {
+  font: italic 400 23px var(--serif);
+  margin-top: 12px;
+  color: var(--or);
+}
+
+.verre p {
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.lieu {
+  font: 600 26px var(--serif);
+  margin-bottom: 4px;
+}
+
+.bouton {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 12px 26px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--perle);
+  font: 500 14px var(--sans);
+  text-decoration: none;
+  transition:
+    background 0.25s ease,
+    transform 0.2s var(--ease-out-back),
+    border-color 0.25s ease;
+}
+
+.bouton:hover {
+  background: rgba(232, 207, 155, 0.2);
+  border-color: var(--or);
+  transform: translateY(-2px);
+}
+
+.bouton:active {
+  transform: scale(0.97);
+}
+
+.prog {
+  list-style: none;
+  text-align: left;
+  margin-top: 10px;
+}
+
+.prog li {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.prog li:last-child {
+  border: 0;
+}
+
+.prog b {
+  font: 500 13px var(--sans);
+  color: var(--or);
+  min-width: 50px;
+}
+
+.prog span {
+  font-size: 20px;
+}
+
+.pastilles {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pastilles span {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s var(--ease-out-back);
+}
+
+.pastilles span:hover {
+  transform: scale(1.15);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.tuile {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.4s var(--ease-out-expo), box-shadow 0.4s ease;
+}
+
+.tuile:hover {
+  transform: scale(1.04);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  z-index: 1;
+}
+
+.fin {
+  font: 400 40px var(--script);
+}
+
+.verre > .tl {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* ---------- Couverture plein écran ---------- */
+.couv.verre {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  min-height: calc(100dvh - 70px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 8px 60px;
+}
+
+.couv .noms {
+  font-size: clamp(64px, 22vw, 96px);
+  line-height: 1;
+  margin: 6px 0 14px;
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+}
+
+.couv .mini {
+  font-size: 23px;
+}
+
+.chev {
+  margin-top: 40px;
+  color: var(--or);
+  animation: rebond 3.2s ease-in-out infinite;
+}
+
+.chev svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes rebond {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(9px);
+  }
+}
+
+/* ---------- Timeline « Notre histoire » ---------- */
+.titre {
+  font: 400 clamp(42px, 13vw, 56px) / 1.1 var(--script);
+}
+
+.coeur {
+  display: block;
+  width: 18px;
+  margin: 10px auto 6px;
+  fill: var(--or);
+  animation: battement 1.8s ease-in-out infinite;
+}
+
+@keyframes battement {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.2);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.15);
+  }
+}
+
+.tl {
+  list-style: none;
+  text-align: left;
+  position: relative;
+  margin-top: 18px;
+  padding-left: 26px;
+}
+
+.tl::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(232, 207, 155, 0.7) 12%,
+    rgba(232, 207, 155, 0.7) 88%,
+    transparent
+  );
+}
+
+.tl li {
+  position: relative;
+  padding: 0 0 30px;
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition:
+    opacity 1.4s,
+    transform 1.7s var(--ease-out-expo),
+    filter 1.4s;
+}
+
+.tl li:last-child {
+  padding-bottom: 6px;
+}
+
+.tl li.vu2 {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.tl li::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 9px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--or);
+  box-shadow: 0 0 0 5px rgba(232, 207, 155, 0.2);
+  transition: box-shadow 0.5s ease, transform 0.4s var(--ease-out-back);
+}
+
+.tl li.vu2::before {
+  box-shadow:
+    0 0 0 5px rgba(232, 207, 155, 0.25),
+    0 0 12px 2px rgba(232, 207, 155, 0.4);
+  transform: scale(1.15);
+}
+
+.tl b {
+  font: 500 13px var(--sans);
+  color: var(--or);
+}
+
+.tl h3 {
+  font: 400 34px / 1.15 var(--script);
+  margin: 4px 0 6px;
+}
+
+.tl p {
+  font-size: 19px;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* ---------- Voile haut ---------- */
+.voile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: max(90px, calc(env(safe-area-inset-top) + 56px));
+  z-index: 6;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(16, 20, 16, 0.55), transparent);
+  opacity: 0;
+  transition: opacity 1.5s 1.5s;
+}
+
+.lu .voile {
+  opacity: 1;
+}
+
+/* ---------- Barre flottante (dock) ---------- */
+#dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 7;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 40px;
+  background: rgba(18, 18, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translate(-50%, 40px);
+  pointer-events: none;
+  transition:
+    opacity 1s 1.8s,
+    transform 1.2s 1.8s var(--ease-out-back);
+}
+
+.lu #dock {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+#dock button {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(232, 207, 155, 0.16);
+  color: var(--or);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-out-back),
+    background 0.2s;
+}
+
+#dock button:hover {
+  background: rgba(232, 207, 155, 0.28);
+  transform: translateY(-3px);
+}
+
+#dock button:active {
+  transform: scale(0.9);
+  background: rgba(232, 207, 155, 0.34);
+}
+
+#dock svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Accessibilité : réduction de mouvement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .petale,
+  .fleur,
+  .sceau,
+  .indice,
+  .chev,
+  .coeur {
+    animation: none !important;
+  }
+
+  .verre > *,
+  .prog li,
+  .noms,
+  .tl li {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  #feuille,
+  #scene,
+  #dock,
+  .rw,
+  .rabat {
+    transition-duration: 0.01ms !important;
+  }
+}
