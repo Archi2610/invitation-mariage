@@ -18,6 +18,47 @@ const carte = (id, ...k) => {
   return e;
 };
 
+/* Lit l'invité dans le lien :
+   - nouveau format : ?d=<base64 de "nom|table">
+   - ancien format  : ?nom=...&table=... (toujours accepté) */
+function lireInvite() {
+  const q = new URLSearchParams(location.search);
+  const d = q.get("d");
+  if (d) {
+    try {
+      let b = d.replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      const o = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+      const [nom, table] = new TextDecoder().decode(o).split("|");
+      return { nom, table };
+    } catch (e) {
+      /* lien illisible : on retombe sur l'ancien format */
+    }
+  }
+  return { nom: q.get("nom"), table: q.get("table") };
+}
+
+/* Lien court : ?i=k7f2 -> cherche le code dans clients/<m>/invites.csv
+   (lignes « code;nom;table »). Sinon, retombe sur lireInvite(). */
+async function chargerInvite() {
+  const code = (new URLSearchParams(location.search).get("i") || "").trim().toLowerCase();
+  if (code) {
+    try {
+      const r = await fetch(base + "invites.csv");
+      if (r.ok) {
+        const t = (await r.text()).replace(/^\uFEFF/, "");
+        for (const ligne of t.split(/\r?\n/)) {
+          const [c, nom, table] = ligne.split(";").map((s) => s.trim());
+          if (c && c.toLowerCase() === code) return { nom, table };
+        }
+      }
+    } catch (e) {
+      /* fichier absent : on retombe sur les autres formats */
+    }
+  }
+  return lireInvite();
+}
+
 const grad = [
   "radial-gradient(120% 90% at 20% 10%,#7b4a5a,#26141c 62%)",
   "radial-gradient(120% 90% at 80% 20%,#3a5a4c,#111c17 62%)",
@@ -44,9 +85,7 @@ function init(C) {
 
   /* Contenu de la feuille */
   const F = $("#feuille");
-  const q = new URLSearchParams(location.search);
-  const inv = q.get("nom");
-  const tab = q.get("table");
+  const { nom: inv, table: tab } = C.invite || lireInvite();
 
   const nm = el("div", "noms");
   nm.append(C.n1 + " ", el("span", null, "&"), " " + C.n2);
@@ -312,7 +351,10 @@ if (!client) {
       C.sceau = chemin(C.sceau);
       C.fonds = (C.fonds || []).map(chemin);
       C.galerie = (C.galerie || []).map(chemin);
-      init(C);
+      return chargerInvite().then((inv) => {
+        C.invite = inv;
+        init(C);
+      });
     })
     .catch((err) => {
       console.error(err);
